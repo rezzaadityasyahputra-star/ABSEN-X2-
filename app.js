@@ -1787,6 +1787,16 @@ async function openChatRoom(partnerName) {
     ? `<img src="${state.activeChatPartner.avatar}" alt="${escapeHTML(partnerName)}" class="w-full h-full object-cover" />`
     : getInitials(partnerName);
 
+  // Update elemen di drawer samping kanan
+  const drawerNameEl = document.getElementById('drawer-contact-name');
+  const drawerAvatarEl = document.getElementById('drawer-contact-avatar');
+  if (drawerNameEl) drawerNameEl.textContent = partnerName;
+  if (drawerAvatarEl) {
+    drawerAvatarEl.innerHTML = state.activeChatPartner.avatar
+      ? `<img src="${state.activeChatPartner.avatar}" alt="${escapeHTML(partnerName)}" class="w-full h-full object-cover" />`
+      : getInitials(partnerName);
+  }
+
   updateRoomPresenceHeader();
   document.getElementById('chat-room-view').classList.remove('hidden');
   renderRoomMessages();
@@ -1799,6 +1809,41 @@ function closeChatRoom() {
   clearReplyTarget();
   clearSelectionAndTrash();
   document.getElementById('chat-room-view').classList.add('hidden');
+}
+
+// ================= FUNGSI PANGGILAN & MENU GESER KANAN (DRAWER) =================
+let isRoomDrawerOpen = false;
+
+function toggleRoomRightDrawer() {
+  const drawer = document.getElementById('room-right-drawer');
+  const backdrop = document.getElementById('room-drawer-backdrop');
+  if (!drawer || !backdrop) return;
+
+  isRoomDrawerOpen = !isRoomDrawerOpen;
+
+  if (isRoomDrawerOpen) {
+    backdrop.classList.remove('hidden');
+    setTimeout(() => {
+      backdrop.classList.remove('opacity-0');
+      drawer.classList.remove('translate-x-full');
+    }, 10);
+  } else {
+    drawer.classList.add('translate-x-full');
+    backdrop.classList.add('opacity-0');
+    setTimeout(() => {
+      backdrop.classList.add('hidden');
+    }, 300);
+  }
+}
+
+function triggerAudioCall() {
+  const name = state.activeChatPartner?.name || 'Kontak';
+  showToast(`Memulai panggilan suara ke ${name}...`, 'success');
+}
+
+function triggerVideoCall() {
+  const name = state.activeChatPartner?.name || 'Kontak';
+  showToast(`Memulai panggilan video dengan ${name}...`, 'success');
 }
 
 function showRoomInfoModal() {
